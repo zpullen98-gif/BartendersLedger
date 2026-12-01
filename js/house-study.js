@@ -161,6 +161,18 @@ var HS_WORDS = {
   qProducerDrink: 'Which drink on your menu uses {name}?',
   jumps: 'On this page',
   jumpList: 'The cocktail list',
+  pastRoom: 'Past cocktails',
+  pastHead: 'Past cocktails',
+  pastLine: 'Drinks the house no longer pours, kept to be read. Each keeps its own tableside lines and answers, as it was poured.',
+  pastCount: '{n} past {unit}',
+  pastNone: 'No past cocktails on this house\u2019s record.',
+  pastDoor: 'Past cocktails',
+  pastDoorLine: '{n} no longer poured, with their lines and answers kept.',
+  pastEyebrow: 'Past cocktail',
+  pastPoured: 'As it was poured',
+  pastWas: 'was {price}',
+  pastWhy: 'Why it left the menu',
+  pastAsPrinted: 'Price as printed on the menus read on {date}, no longer poured.',
   jumpEye: 'Eye openers and coffee',
   jumpBubbles: 'Bubbles',
   jumpAfter: 'After dinner',
@@ -373,7 +385,19 @@ function hsMealSet(v){
    The house's drinks in the house's own order, each joined to its record on
    the list by id; then the list's drinks that are on no house, under "Your
    own", with what they have. */
-function hsRows(h, mealOverride){
+/* a drink filed past (a section that begins "Past ", the engine's isPast): no
+   longer poured, kept to be read. The current list shows the served drinks
+   only; the past ones have their own room, Past cocktails. */
+function hsIsPastLocal(c){ return !!(c && typeof c.section === 'string' && c.section.trim().indexOf('Past ') === 0); }
+function hsIsPast(c){ return !!hsHouseFn('isPast', hsIsPastLocal)(c); }
+function hsPastItems(h){ return ((h && h.cocktails) || []).filter(function(c){ return c && hsPlain(c.name) && hsIsPast(c); }); }
+function houseStudyOpenIsPast(){
+  const st = hsState();
+  const h = hsCurrent();
+  const it = st.open && h && (h.cocktails || []).find(function(c){ return c && c.id === st.open; });
+  return !!(it && hsIsPast(it));
+}
+function hsRows(h, mealOverride, past){
   const out = [];
   if(!h) return out;
   const meal = mealOverride === undefined ? hsMealGet(h) : mealOverride;
@@ -383,10 +407,11 @@ function hsRows(h, mealOverride){
     const name = hsPlain(c && c.name);
     if(!name) return;
     ids[c.id] = true;
-    if(!hsInMeal(c, meal, known)) return;
+    if(!!past !== hsIsPast(c)) return;
+    if(!past && !hsInMeal(c, meal, known)) return;
     out.push({ id: c.id, name: name, section: hsPlain(c.section) || 'The menu', price: hsPriceLine(c, h), line: hsShortLine(c), own: false });
   });
-  (typeof progress !== 'undefined' && progress && progress.bar || []).forEach(function(b){
+  if(!past) (typeof progress !== 'undefined' && progress && progress.bar || []).forEach(function(b){
     if(!b || ids[b.id] || !hsPlain(b.name)) return;
     out.push({ id: b.id, name: hsPlain(b.name), section: hsWords('yourOwn'), price: hsPlain(b.price),
       line: hsPlain(b.note) || (b.spec || []).map(hsPlain).filter(Boolean).join(', '), own: true });
@@ -953,7 +978,7 @@ function hsListHTML(h){
   /* the facts sit at the foot, beside the other rooms: at 390 by 844 the
      header gives its line to the first row of the menu, and every card
      still says the date its prices were printed */
-  const n = (h.cocktails || []).length;
+  const n = (h.cocktails || []).filter(function(c){ return !hsIsPast(c); }).length;
   const facts = [h.menusReadOn ? hsSay('read', { date: hsDate(h.menusReadOn) }) : '', n + ' ' + hsUnit(n)].filter(Boolean).join(' · ');
   return '<div class="hs col-sm">'
     + hsHeaderHTML(h, all)
@@ -965,9 +990,37 @@ function hsListHTML(h){
     + '</div>'
     + '<p class="hs-soft" id="hs-results-count" aria-live="polite">' + esc(hsShowingWords(h)) + '</p>'
     + '<div id="hs-rows" class="col-sm">' + houseStudyRowsHTML() + '</div>'
+    + (hsPastCount(h) ? '<section class="hs-group hs-doors" aria-labelledby="hs-past-h"><h3 class="hs-h3" id="hs-past-h" tabindex="-1">' + esc(hsSay('pastDoor')) + '</h3>' + houseStudyPastDoorHTML() + '</section>' : '')
     + '<div class="hs-facts">' + esc(facts) + '</div>'
     + also
     + '</div>';
+}
+
+/* ---- Past cocktails: the room under the house's tab ------------------------------
+   The drinks the house no longer pours (a section that begins "Past ", the
+   engine's isPast), kept to be read: their say line, three timed lines,
+   answers and notes stay, each read as past ("As it was poured", "was $18").
+   The cocktail list shows the served drinks only. A row opens the same
+   study card, and Back returns here. */
+function hsPastCount(h){ return hsPastItems(h).length; }
+function houseStudyPastDoorHTML(){
+  const h = hsCurrent();
+  const n = hsPastCount(h);
+  if(!n || typeof rowDoor !== 'function') return '';
+  return '<nav class="quiet rows" aria-label="' + esc(hsSay('pastDoor')) + '">' + rowDoor('data-act="menu-view" data-v="past"', hsSay('pastDoor'), hsSay('pastDoorLine', { n: n })) + '</nav>';
+}
+function houseStudyPastHTML(){
+  const h = hsCurrent();
+  const rows = h ? hsRows(h, '', true) : [];
+  const head = '<header class="house-flow-heading"><h2 class="lv-title" tabindex="-1">' + esc(hsSay('pastHead')) + '</h2><p>' + esc(hsSay('pastLine')) + '</p></header>';
+  if(!rows.length) return '<div class="hs hs-past-room col-sm" data-hs-room="past">' + head + '<p class="hs-soft">' + esc(hsSay('pastNone')) + '</p></div>';
+  const againIds = hsProgress(rows.map(function(r){ return r.id; })).againIds;
+  const list = rows.map(function(r){
+    return hsRowHTML(Object.assign({}, r, { price: r.price ? hsSay('pastWas', { price: r.price }) : '' }), againIds);
+  }).join('');
+  return '<div class="hs hs-past-room col-sm" data-hs-room="past">' + head
+    + '<p class="hs-soft" aria-live="polite">' + esc(hsSay('pastCount', { n: rows.length, unit: hsUnit(rows.length) })) + '</p>'
+    + '<section class="panel hs-sec" id="hs-past-list" aria-label="' + esc(hsSay('pastHead')) + '">' + list + '</section></div>';
 }
 
 /* The house's own lists, read only and kept only, about the drinks: one
@@ -1539,21 +1592,23 @@ function hsCardHTML(h, id){
   /* the position and the way on come from the rows on screen; a drink the
      chosen shift or search hides (a deep link, an Offer next, a Poured with)
      counts over the whole menu instead, and the card says so */
-  const nav = hsVisible(h);
+  const past = !!item && hsIsPast(item);
+  const nav = past ? hsRows(h, '', true) : hsVisible(h);
   let at = nav.findIndex(function(r){ return r.id === id; });
   const offList = at < 0;
-  const navList = offList ? hsRows(h, '') : nav;
+  const navList = offList ? hsRows(h, '', past) : nav;
   if(offList) at = navList.findIndex(function(r){ return r.id === id; });
-  const offMeal = offList ? hsMealGet(h) : '';
+  const offMeal = offList && !past ? hsMealGet(h) : '';
   const here = navList[at] || { section: hsPlain(src.section) || hsSay('yourOwn') };
   const prevRow = at > 0 ? navList[at - 1] : null;
   const nextRow = at >= 0 && at < navList.length - 1 ? navList[at + 1] : null;
   const inSec = navList.filter(function(r){ return r.section === here.section; });
-  const position = hsFold(st.q || '').trim() && !offList
+  const position = hsFold(st.q || '').trim() && !offList && !past
     ? hsSay('found', { i: at + 1, n: navList.length })
     : hsSay('position', { i: inSec.findIndex(function(r){ return r.id === id; }) + 1, n: inSec.length, section: here.section });
   const jump = st.jump === 'card'; if(jump){ st.jump = null; st.scrollCard = true; st.kept = { card: id, open: {} }; }
-  const price = item ? hsPriceLine(item, h) : hsPlain(row.price);
+  const priceNow = item ? hsPriceLine(item, h) : hsPlain(row.price);
+  const price = past && priceNow ? hsSay('pastWas', { price: priceNow }) : priceNow;
   const lines = item ? hsLinesShown(item) : { s10: '', s20: '', s45: '', guest: '', guestShown: false };
   const say = item ? hsKeptText(item.say) : '';
   const ups = item ? hsUpsells(h, item) : [];
@@ -1573,10 +1628,10 @@ function hsCardHTML(h, id){
     + (nextRow ? '<button class="btn btn-ghost" data-act="hs-next">' + esc(hsSay('nextOnly')) + '</button>' : '') + '</div>'
     + (offList ? '<div class="hs-soft">' + esc(offMeal && !hsFold(st.q || '').trim() ? hsSay('offShift', { meal: offMeal }) : hsSay('offList')) + '</div>' : '');
   /* 2 and 3. the eyebrow, the name and the price */
-  out += '<div class="eyebrow">' + esc(here.section) + '</div>'
+  out += '<div class="eyebrow">' + esc(past ? hsSay('pastEyebrow') + ' \u00b7 ' + here.section : here.section) + '</div>'
     + '<div class="hs-namerow"><h2 class="hs-name" id="hs-name" tabindex="-1"' + (jump ? ' data-open="1"' : '') + '>' + esc(name) + '</h2>'
     + (price ? '<span class="hs-price">' + esc(price) + '</span>' : '') + '</div>'
-    + (price && h.menusReadOn ? '<div class="hs-soft">' + esc(hsSay('asPrinted', { date: hsDate(h.menusReadOn) })) + '</div>' : '');
+    + (price && h.menusReadOn ? '<div class="hs-soft">' + esc(hsSay(past ? 'pastAsPrinted' : 'asPrinted', { date: hsDate(h.menusReadOn) })) + '</div>' : '');
   /* 4. Say it */
   if(say) out += '<div class="hs-block"><div class="eyebrow">' + esc(hsSay('say')) + '</div><p class="hs-say">' + esc(say) + '</p></div>';
   /* 5. the three lines, open at the top with no button: the ten for the
@@ -1591,6 +1646,8 @@ function hsCardHTML(h, id){
   }
   /* 5a. the guest line, where it says something the twenty does not */
   if(lines.guestShown) out += '<p class="hs-line">' + esc(lines.guest) + '</p>';
+  /* 5b. a past drink says why it left the menu, in the house's own kept words */
+  if(past && hsKeptText(item.why)) out += '<div class="hs-block hs-past-why"><div class="eyebrow">' + esc(hsSay('pastWhy')) + '</div><p class="hs-read">' + esc(hsKeptText(item.why)) + '</p></div>';
   /* 6. what to offer next; each name keeps its comma, so the line never
      strands one on its own */
   if(ups.length) out += '<p class="hs-offer">' + esc(hsSay('offerLine')) + ups.map(function(c, i){
@@ -1599,7 +1656,7 @@ function hsCardHTML(h, id){
   /* 7. About it */
   if(notes.about) out += '<section class="hs-group"><h3 class="hs-h3">' + esc(hsSay('about')) + '</h3><div class="hs-read">' + hsParas(notes.about.a) + '</div></section>';
   /* 8. the build, what to offer next, what it is poured with */
-  out += '<section class="hs-group"><h3 class="hs-h3">' + esc(hsSay('build')) + '</h3>'
+  out += '<section class="hs-group"><h3 class="hs-h3">' + esc(hsSay(past ? 'pastPoured' : 'build')) + '</h3>'
     + (typeof ticketHTML === 'function' ? '<div class="hs-ticket">' + ticketHTML(ticketShown) + '</div>'
       : '<ul class="hs-list">' + [['Glass', ticketShown.glass], ['Method', ticketShown.method], ['Garnish', ticketShown.garnish]].map(function(p){
         return '<li>' + esc(p[0]) + ': ' + esc(p[1]) + '</li>';
@@ -1663,7 +1720,7 @@ function hsCardHTML(h, id){
   /* 13. the three doors */
   if(item){
     const sayable = typeof houseSayItems === 'function' && houseSayItems().some(function(i){ return i.id === id; });
-    const secRows = hsRows(h, '').filter(function(r){ return !r.own && r.section === here.section; });
+    const secRows = hsRows(h, '', past).filter(function(r){ return !r.own && r.section === here.section; });
     const drillable = secRows.filter(function(r){ const b = hsBarRow(r.id); return b && typeof isHouseCard === 'function' && isHouseCard(b); }).length;
     const small = drillable < 4;
     out += '<div class="hs-btns">'
@@ -1808,9 +1865,10 @@ function houseStudyAct(act, data){
     return true;
   };
   const step = function(dir){
-    const nav = hsVisible(h);
+    const pastOpen = houseStudyOpenIsPast();
+    const nav = pastOpen ? hsRows(h, '', true) : hsVisible(h);
     let i = nav.findIndex(function(r){ return r.id === st.open; });
-    if(i < 0){ const all = hsRows(h, ''); i = all.findIndex(function(r){ return r.id === st.open; }); const r = all[i + dir]; return r ? openRow(r.id, false) : false; }
+    if(i < 0){ const all = hsRows(h, '', pastOpen); i = all.findIndex(function(r){ return r.id === st.open; }); const r = all[i + dir]; return r ? openRow(r.id, false) : false; }
     const r = nav[i + dir];
     return r ? openRow(r.id, false) : false;
   };

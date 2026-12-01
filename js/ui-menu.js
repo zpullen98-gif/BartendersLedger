@@ -759,6 +759,7 @@ function renderMenu(){
   if(['studies', 'rehearsal', 'reference'].indexOf(v) >= 0) inner = houseFlowHTML(v);
   else if(v === 'compass' && typeof renderBarCompass === 'function') inner = renderBarCompass();
   else if(v === 'fall' && typeof renderFallMenu === 'function') inner = renderFallMenu();
+  else if(v === 'past' && typeof houseStudyPastHTML === 'function') inner = houseStudyPastHTML();
   else if(v === 'brew' && typeof renderBrew === 'function') inner = renderBrew();
   else if(v === 'backbar' && typeof renderBackbar === 'function') inner = renderBackbar();
   else if(v === 'stock') inner = menuStockHTML();

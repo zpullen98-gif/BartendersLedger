@@ -57,7 +57,9 @@ try {
   await context.addInitScript({ content: engine });
   await go('#/menu');
   const live = await page.evaluate(() => ({ ids: hsRows(hsCurrent(), '').map((r) => r.id), sections: hsSections(hsRows(hsCurrent(), '')).map((s) => s.section) }));
-  ok(live.ids.length === pack.cocktails.length, 'Every house drink is available');
+  /* the list shows the served drinks; the past ones are in Past cocktails (tools/check-past-cocktails-browser.mjs) */
+  const servedCount = pack.cocktails.filter((c) => String(c.section || '').trim().indexOf('Past ') !== 0).length;
+  ok(live.ids.length === servedCount, 'Every served house drink is available');
   await expect(page.locator('.hs-row')).toHaveCount(live.ids.length); checks++;
   await expect(page.locator('details.hs-category')).toHaveCount(live.sections.length); checks++;
   await expect(page.locator('details.hs-category[open]')).toHaveCount(0); checks++;

@@ -16,7 +16,8 @@ function houseFlowNavHTML(view){
     }).join('');
   };
   let secondary = [];
-  if(group === 'menu') secondary = [['menu', 'The menu']].concat(typeof renderFallMenu === 'function' ? [['fall', 'Fall 2026']] : []);
+  if(group === 'menu') secondary = [['menu', 'The menu']].concat(typeof renderFallMenu === 'function' ? [['fall', 'Fall 2026']] : [])
+    .concat(typeof houseStudyPastHTML === 'function' && typeof hsCurrent === 'function' && typeof hsPastCount === 'function' && hsPastCount(hsCurrent()) ? [['past', 'Past cocktails']] : []);
   if(group === 'studies') secondary = [['studies', 'Overview']]
     .concat(typeof renderBarCompass === 'function' ? [['compass', 'The Bar Compass']] : [])
     .concat(typeof renderBrew === 'function' ? [['brew', 'Coffee and tea']] : [])

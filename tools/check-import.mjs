@@ -3604,17 +3604,20 @@ houseDescribe('the House behind the menu', () => {
 					/* the deck is the kept scenarios about a drink, less any on
 					   the kitchen's word or about a person, then the kept mix ups
 					   about a drink */
-					const drinks = new Set(cur.cocktails.map((c) => c.id));
-					const kitchen = /allerg|shellfish|gluten|tree nut|\bnuts?\b|vegan|vegetarian|dairy|lactose|coeliac|celiac|peanut|pregnan/i;
-					const person = /\bfound(?:ed|er)\b|\bOwen Brennan\b|\bElla Brennan\b/;
+					/* the served drinks: a scenario about past drinks alone is no table scenario (the 3 December edition files the 1946 drinks past) */
+					const drinks = new Set(cur.cocktails.filter((c) => !lib.isPast(c)).map((c) => c.id));
+					/* the deck's rules as js/house-bar.js states them (HOUSE_DECK_KITCHEN_WORDS and HOUSE_DECK_PERSON_WORDS), restated here and not read from it: the winter list's "named for characters" and the Mrs. Martini turn the person rule on scenarios the 1946 list never did */
+					const kitchen = /allerg|shellfish|crustacean|gluten|wheat|coeliac|celiac|tree nut|\bnuts?\b|peanut|vegan|vegetarian|dairy|lactose|\begg allerg|soy|sesame|kosher|halal|pregnan|diet/i;
+					const person = /\bfound(?:ed|er|ers|ing)\b|\bnamed (?:for|after)\b|\bBrennan\b(?!['\u2019]s)|\b(?:Mr|Mrs|Ms|Miss|Chef)\.? [A-Z]/;
 					const textOf = (s) => [s.title, s.guest, s.you && s.you.value, s.principle && s.principle.value].join(' ');
+					const mixText = (m) => [m.title, m.guest, m.difference && m.difference.value, m.ask].join(' ');
 					const roleIds = lib.drills.roleable(cur).map((s) => s.id);
 					for (const e of scen) expect(roleIds.includes(e.id)).toBe(true);
 					const wanted = roleIds.map((id) => cur.scenarios.find((s) => s.id === id))
 						.filter((s) => (s.itemIds || []).some((i) => drinks.has(i)) && !kitchen.test(textOf(s)) && !person.test(textOf(s)));
 					expect(wanted.length > 5).toBe(true);
 					expect(scen.map((e) => e.id).sort()).toEqual(wanted.map((s) => s.id).sort());
-					expect(deck.filter((e) => e.kind === 'mixup')).toHaveLength(cur.mixUps.filter((m) => m.difference && m.difference.by === 'person' && (drinks.has(m.aId) || drinks.has(m.bId))).length);
+					expect(deck.filter((e) => e.kind === 'mixup')).toHaveLength(cur.mixUps.filter((m) => m.difference && m.difference.by === 'person' && (drinks.has(m.aId) || drinks.has(m.bId)) && !kitchen.test(mixText(m)) && !person.test(mixText(m))).length);
 					W.houseDrillAct('hd-open', { mode: 'role' });
 					expect(W.state.tab).toBe('quiz');
 					expect(W.state.house.drill).toBe('role');
@@ -3702,20 +3705,23 @@ houseDescribe('the House behind the menu', () => {
 				expect(html).toContain('data-act="hs-cards"');
 				expect(html).not.toContain('data-act="menu-open"');
 				const rows = [...html.matchAll(/<button class="hs-row" data-act="hs-open" data-id="([^"]+)"/g)].map((m) => m[1]);
-				expect(rows).toEqual(cur.cocktails.map((c) => c.id));
+				/* the list shows the served drinks only: the past ones have their own room, Past cocktails */
+				const served = cur.cocktails.filter((c) => !lib.isPast(c));
+				expect(rows).toEqual(served.map((c) => c.id));
 				const secs = [...html.matchAll(/<h3 class="eyebrow hs-sec-name">([^<]+) · \d+<\/h3>/g)].map((m) => m[1]);
-				const want = [...new Set(cur.cocktails.map((c) => c.section))].map(W_esc);
+				const want = [...new Set(served.map((c) => c.section))].map(W_esc);
 				expect(secs).toEqual(want);
 				expect(secs).toHaveLength(want.length);
 				expect(secs.length).toBeGreaterThan(1);
 				/* the drink list as the house prints it (18 October 2026): the menus'
 				   own headings in the menus' order, the cocktail list a guest is
 				   handed first */
-				expect(secs).toEqual(['Billboard Songs from 1946', 'Temperance, 1946', 'Sazerac Selections', 'Classic Eye Openers', 'Coffee', 'Cold Pressed Juices', 'Bubbly Cocktails', 'Dessert Cocktails', 'Coffee Cocktails', 'Luxury Roost Bar Cocktails', 'Past menu items'].map(W_esc));
+				expect(secs).toEqual(['Characters from It\u2019s a Wonderful Life', 'Roost Bar Cocktail', 'N/A Cocktails', 'Sazerac Selections', 'Classic Eye Openers', 'Coffee', 'Cold Pressed Juices', 'Bubbly Cocktails', 'Dessert Cocktails', 'Coffee Cocktails', 'Luxury Roost Bar Cocktails'].map(W_esc));
+				expect(secs).not.toContain('Past menu items');
 				/* each section a place a jump lands on: its id the section's slug */
 				const ids = [...html.matchAll(/<section class="panel hs-sec" id="([^"]+)" aria-label="([^"]+)">/g)];
 				expect(ids.map((m) => m[2])).toEqual(want);
-				expect(ids.map((m) => m[1])).toEqual([...new Set(cur.cocktails.map((c) => c.section))].map((x) => 'hs-s-' + W_slug(x)));
+				expect(ids.map((m) => m[1])).toEqual([...new Set(served.map((c) => c.section))].map((x) => 'hs-s-' + W_slug(x)));
 				expect(html).not.toMatch(/<[^>]*\schecked[\s>=]/);
 				/* every control a button of the study view, none under its height rule by class */
 				expect(html).toContain('Menus read ' + READ_ON(cur.menusReadOn));
@@ -4393,8 +4399,9 @@ houseDescribe('the House behind the menu', () => {
 				const categories = (html) => [...html.matchAll(/<details class="hs-category" data-section="([^"]+)"([^>]*)>/g)].map((m) => ({ name: m[1], open: /\bopen\b/.test(m[2]) }));
 				const rows = (html) => [...html.matchAll(/<button class="hs-row" data-act="hs-open" data-id="([^"]+)"/g)].map((m) => m[1]);
 				const html = W.renderMenu();
-				const sections = [...new Set(cur.cocktails.map((c) => c.section))];
-				expect(rows(html)).toEqual(cur.cocktails.map((c) => c.id));
+				const served = cur.cocktails.filter((c) => !lib.isPast(c));
+				const sections = [...new Set(served.map((c) => c.section))];
+				expect(rows(html)).toEqual(served.map((c) => c.id));
 				expect(categories(html).map((c) => c.name)).toEqual(sections.map(W_esc));
 				expect(categories(html).every((c) => !c.open)).toBe(true);
 				expect(html).toContain('id="hs-section"');

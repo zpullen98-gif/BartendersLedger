@@ -1593,7 +1593,8 @@ function houseRoleDeck(){
   const cur = api ? api.current() : null;
   if(!d || !cur) return [];
   const drinks = {};
-  (cur.cocktails || []).forEach(function(c){ if(c && c.id) drinks[c.id] = true; });
+  /* the served drinks: what the house no longer pours (a past section) is read in Past cocktails, never rehearsed */
+  (cur.cocktails || []).forEach(function(c){ if(c && c.id && !(typeof hsIsPast === 'function' && hsIsPast(c))) drinks[c.id] = true; });
   const byId = {};
   (cur.scenarios || []).forEach(function(s){ if(s && s.id) byId[s.id] = s; });
   const scenarios = d.roleable(cur).filter(function(r){

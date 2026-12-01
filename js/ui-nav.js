@@ -1183,7 +1183,11 @@ function applyParent(){
       state.menu.view = group !== state.menu.view ? group : 'menu';
       return true;
     }
-    if(p === 'menu' && st && st.open){ st.open = null; st.sec = ''; st.jump = 'back'; return true; }
+    if(p === 'menu' && st && st.open){
+      /* a past cocktail's card climbs to the Past cocktails room it is read from */
+      const wasPast = typeof houseStudyOpenIsPast === 'function' && houseStudyOpenIsPast();
+      st.open = null; st.sec = ''; st.jump = 'back'; if(wasPast) state.menu.view = 'past'; return true;
+    }
     if(p === 'menu' && st){ st.sec = ''; return true; }
     state.tab = 'home';
     return true;
@@ -1459,8 +1463,9 @@ function applyNavRoute(parts){
   if(tab === 'menu' && (a === 'section' || a === 'view')){
     state.tab = 'menu';
     if(a === 'view'){
-      state.menu.view = ['stock', 'add', 'fall', 'compass', 'studies', 'rehearsal', 'reference'].concat(typeof brewOpen === 'function' ? ['brew'] : []).concat(typeof backbarOpen === 'function' ? ['backbar'] : []).indexOf(b) >= 0 ? b : 'menu';
+      state.menu.view = ['stock', 'add', 'fall', 'past', 'compass', 'studies', 'rehearsal', 'reference'].concat(typeof brewOpen === 'function' ? ['brew'] : []).concat(typeof backbarOpen === 'function' ? ['backbar'] : []).indexOf(b) >= 0 ? b : 'menu';
       /* #/menu/view/brew reads as the index (js/ui-brew.js), #/menu/view/backbar as the shelf (js/ui-backbar.js) */
+      if(state.menu.view === 'past' && state.menu.study){ state.menu.study.open = null; state.menu.study.jump = 'back'; state.menu.study.pushed = false; }
       if(state.menu.view === 'brew') brewOpen('');
       if(state.menu.view === 'backbar') backbarOpen('');
       return true;
