@@ -3518,7 +3518,8 @@ houseDescribe('the House behind the menu', () => {
 					expect(W.houseLineHTML()).toContain('data-act="hd-open" data-mode="say"');
 					const cur = OOT.house.current();
 					const items = W.houseSayItems();
-					expect(items.length).toBe(cur.cocktails.filter((c) => c.lines && c.lines.by === 'person').length);
+					/* a drink filed past (a section that begins Past) is no drink to say back: the served house's, as the 1 December edition files four */
+					expect(items.length).toBe(cur.cocktails.filter((c) => c.lines && c.lines.by === 'person' && !lib.isPast(c)).length);
 					expect(items.every((i) => i.kind === 'cocktail')).toBe(true);
 					W.state.tab = 'menu';
 					W.houseDrillAct('hd-open', { mode: 'say' });
@@ -3710,7 +3711,7 @@ houseDescribe('the House behind the menu', () => {
 				/* the drink list as the house prints it (18 October 2026): the menus'
 				   own headings in the menus' order, the cocktail list a guest is
 				   handed first */
-				expect(secs).toEqual(['Billboard Songs from 1946', 'Temperance, 1946', 'Sazerac Selections', 'Classic Eye Openers', 'Coffee', 'Cold Pressed Juices', 'Bubbles at Brennan\'s', 'Dessert Cocktails', 'Coffee Cocktails', 'Luxury Roost Bar Cocktails'].map(W_esc));
+				expect(secs).toEqual(['Billboard Songs from 1946', 'Temperance, 1946', 'Sazerac Selections', 'Classic Eye Openers', 'Coffee', 'Cold Pressed Juices', 'Bubbly Cocktails', 'Dessert Cocktails', 'Coffee Cocktails', 'Luxury Roost Bar Cocktails', 'Past menu items'].map(W_esc));
 				/* each section a place a jump lands on: its id the section's slug */
 				const ids = [...html.matchAll(/<section class="panel hs-sec" id="([^"]+)" aria-label="([^"]+)">/g)];
 				expect(ids.map((m) => m[2])).toEqual(want);
