@@ -12,7 +12,7 @@ The owner asked, in his words, to "move the others to a past cocktail tab under 
 - **A past card** keeps its say line, three timed lines, answers and notes, reads "Past cocktail", "was $n" and "Price as printed ... no longer poured", gives the kept why line under "Why it left the menu" and calls The build "As it was poured".
 - **Connections** were already there and the winter drinks reach them: `hsCompareHTML` links each kept `ledger` comparison to `#/library/<slug>` (the Library's own cocktail pages, never invented), In this app links the canon, producers, glossary and the house's own words. check-past-cocktails-browser holds that every winter drink draws at least one link and that every Ledger comparison on the whole house resolves to a page.
 - **The gate**: `node tools/check-past-cocktails-browser.mjs` (`OOT_SHARED`, `LEDGER_PLAYWRIGHT`, `--shots` with `LEDGER_QA_OUTPUT`, `--mutations`) serves this checkout itself and holds the list, the room, a past card, Next, Back, the cold climb, the eight winter drinks' tableside order and their connections at 390 by 844 with service workers blocked; `--mutations` breaks a temporary copy eight ways and expects red each time. check-import's pins for the section order, the list's rows and the Guest at the table deck now describe the winter edition and fail against the 1 December pack until it is cut.
-- **The worker**: ledger-v114.
+- **The worker**: ledger-v115 (v114 at the cut; v115 lets a price printed at two meals wrap on a card, menus of 29 December 2026).
 
 ## Producers and flagships, the cask houses (23 November 2026)
 

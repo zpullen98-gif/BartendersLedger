@@ -134,7 +134,7 @@ async function run(base) {
     ok(past.every((c) => names.includes(c.name)), 'a past drink is not in the room');
     ok(!served.some((c) => names.includes(c.name)), 'a served drink is in the room');
     const prices = await text('[data-hs-room="past"] .hs-row-price');
-    ok(prices.length > 0 && prices.every((p) => /^was \$\d/.test(p)), 'a price in the room does not read "was $n": ' + prices.join(', '));
+    ok(prices.length > 0 && prices.every((p) => /^was (?:[^$]+ )?\$\d/.test(p)), 'a price in the room does not read "was $n" or "was <meal> $n": ' + prices.join(', '));
     ok(await page.locator('[data-hs-room="past"] details.hs-category').count() === 0, 'the room draws a collapsed section');
     const roomText = await page.evaluate(() => document.querySelector('[data-hs-room="past"]').textContent);
     ok(!/[\u2014\u2013]|--/.test(roomText), 'a dash on the room');
@@ -148,7 +148,7 @@ async function run(base) {
     ok((await hash()) === '#/menu/' + slug, 'the past card address is ' + await hash());
     ok(/^Past cocktail/.test((await text('.hs-card .eyebrow'))[0]), 'the card eyebrow does not say past cocktail');
     const price = (await text('.hs-card .hs-price'))[0] || '';
-    ok(/^was \$\d/.test(price), 'the past card price is "' + price + '"');
+    ok(/^was (?:[^$]+ )?\$\d/.test(price), 'the past card price is "' + price + '"');
     ok((await text('.hs-card .hs-group .hs-h3')).includes('As it was poured'), 'the past card has no "As it was poured"');
     ok(await page.locator('.hs-card .hs-ten').count() === 1 && await page.locator('.hs-card .hs-twenty').count() === 1 && await page.locator('.hs-card .hs-fortyfive').count() === 1, 'a past card lost its three lines');
     ok(await page.locator('.hs-card .hs-past-why').count() === 1, 'a past card has no why it left the menu');

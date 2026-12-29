@@ -80,7 +80,7 @@
   .hs-name{margin:0;font-family:var(--house-reading);font-weight:500;font-size:1.9rem;line-height:1.2;color:var(--brass-2)}
   .hs-name:focus{outline:none}
   .hs-name:focus-visible{outline:3px solid var(--brass-2);outline-offset:4px}
-  .hs-price{font-size:1.2rem;color:var(--brass-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hs-price{font-size:1.2rem;color:var(--brass-2);font-variant-numeric:tabular-nums;min-width:0;text-align:right}
   .hs-block{display:flex;flex-direction:column;gap:4px}
   .hs-say{font-size:1.1rem}
   /* the three lines, open: the ten a step under the forty-five, which takes
