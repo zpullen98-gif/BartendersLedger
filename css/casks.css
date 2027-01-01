@@ -50,3 +50,8 @@ nav#tabs .clusters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}na
   #cask-results .cask-tile p { margin:0 }
   #cask-results .cask-tile .btn { text-transform:none; font-size:1rem; letter-spacing:.02em }
 }
+
+@media screen and (max-width:365px) {
+  html body header.masthead[data-scene] {padding-top:calc(55px + env(safe-area-inset-top));padding-bottom:10px}
+  html body header.masthead[data-scene] h1 {font-size:1.32rem}
+}

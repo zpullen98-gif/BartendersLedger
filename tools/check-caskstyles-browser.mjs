@@ -95,8 +95,10 @@ try {
 
   /* the cold home and its new section */
   ok((await text('#view h2')) === 'The Cask Atlas', 'the Cask Atlas home');
+  ok(!(await page.locator('#caskstyle-home').isVisible()), 'the style index starts collapsed');
+  await page.locator('#read-caskstyle-home').click();
   ok((await text('#caskstyle-home h3')) === 'At the table: every style', 'the section\u2019s heading');
-  const sections = await page.locator('.cask-atlas > section, .cask-atlas > details').evaluateAll((els) => els.map((el) => el.id || el.className));
+  const sections = await page.locator('.cask-atlas > section, .cask-atlas > details').evaluateAll((els) => els.map((el) => el.id || el.querySelector(':scope > section[id]')?.id || el.className));
   ok(sections.indexOf('caskstyle-home') === sections.indexOf('cask-section cask-daily') + 1, 'the section is not after Today\u2019s cask study: ' + sections.join(', '));
   const fams = await page.locator('.caskstyle-family-h').evaluateAll((els) => els.map((el) => el.id.replace('caskstyle-f-', '')));
   ok(fams.join('|') === data.families.map((f) => f.id).filter((f) => data.entries.some((e) => e.family === f)).join('|'), 'the families are not in order: ' + fams.join(', '));
@@ -132,6 +134,8 @@ try {
 
   /* the Back chain from the home */
   await go('#/casks');
+  await page.locator('#read-caskstyle-home').click();
+  await page.locator('#read-caskstyle-f-' + first.family).click();
   await page.locator('#caskstyle-home a.caskstyle-row[href="#/casks/style/' + first.id + '"]').click();
   await until(page, (n) => { const h = document.querySelector('.caskstyle-page h2'); return !!h && h.textContent === n; }, first.name, 'the row opens the style');
   await backTap();
@@ -192,6 +196,7 @@ try {
   ok(!(await page.locator('#view').innerText()).includes('Cask Styles \u00b7'), 'Deck done shows a raw key');
   await go('#/casks');
   await page.evaluate(() => { progress.cards = {}; saveProgress(); render(); });
+  await page.locator('#read-caskstyle-home').click();
   await page.locator('#caskstyle-home [data-act="deck"][data-deck="caskstyles:again"]').click();
   await until(page, () => /No cards in this deck yet/.test((document.querySelector('.deck-count') || {}).textContent || ''), null, 'an empty Due or missed');
   ok(await count('[data-act="fc-start"]') === 0, 'an empty Due or missed starts a run');
@@ -248,6 +253,8 @@ try {
     await go('#/casks');
     await page.evaluate((mode) => OOT.service.set(mode), service);
     await until(page, (m) => document.documentElement.getAttribute('data-service') === m, service, width + ' ' + service + ' service');
+    await page.locator('#read-caskstyle-home').click();
+    await page.locator('#read-caskstyle-f-' + first.family).click();
     await page.locator('#caskstyle-home').scrollIntoViewIfNeeded();
     await fits(width + ' ' + service + ' home');
     await controls(width + ' ' + service + ' home');

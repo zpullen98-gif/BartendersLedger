@@ -155,6 +155,7 @@ try {
   await page.goto(base + '/?nosw&caskhousesqa=' + (++visit) + '#/casks');
   await page.waitForFunction(() => !!document.querySelector('#caskhouse-home'));
   checks++;
+  await page.locator('#read-caskhouse-home').click();
   await page.locator('#caskhouse-root-door').click();
   await urlIs(/#\/casks\/houses$/, 'the Atlas home’s door opens the root');
   await page.locator('#caskhouse-g-' + wg.key).click();
