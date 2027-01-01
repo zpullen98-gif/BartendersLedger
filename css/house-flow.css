@@ -54,3 +54,9 @@
     .house-flow-step,.house-flow-today,.house-flow-reference-block{padding:12px}
   }
 }
+
+ .house-switch {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:4px 0 10px; color:inherit}
+ .house-switch > * {min-height:44px; display:flex; align-items:center; justify-content:center; padding:4px; box-sizing:border-box; font-size:1rem; line-height:1.3; color:inherit; text-align:center; border-bottom:1px solid currentColor; text-decoration:none}
+ .house-switch > [aria-current] {font-weight:700; border-bottom-width:3px}
+ .house-switch > [aria-disabled] {font-size:.875rem; border-bottom-style:dotted}
+ .house-switch a:is(:focus-visible,:hover) {text-decoration:underline; text-underline-offset:4px}

@@ -604,7 +604,7 @@ function hsAskInstalled(room){
     const urls = HS_ROOM_ENTRIES[room] || [];
     let p = Promise.resolve(false);
     urls.forEach(function(u){ p = p.then(function(hit){ return hit || caches.match(u, { ignoreSearch: true }).then(function(r){ return !!r; }); }); });
-    p.then(function(hit){ HS_INSTALLED[room] = !!hit; if(hsState().open && state.tab === 'menu' && typeof houseRepaint === 'function') houseRepaint(); },
+    p.then(function(hit){ HS_INSTALLED[room] = !!hit; if(typeof refreshMenuLinks === "function") refreshMenuLinks(); if(hsState().open && state.tab === 'menu' && typeof houseRepaint === 'function') houseRepaint(); },
       function(){ HS_INSTALLED[room] = false; });
   } catch (e) { HS_INSTALLED[room] = false; }
 }
@@ -991,7 +991,7 @@ function hsListHTML(h){
     + '<div id="hs-rows" class="col-sm">' + houseStudyRowsHTML() + '</div>'
     + (hsPastCount(h) ? '<section class="hs-group hs-doors" aria-labelledby="hs-past-h"><h3 class="hs-h3" id="hs-past-h" tabindex="-1">' + esc(hsSay('pastDoor')) + '</h3>' + houseStudyPastDoorHTML() + '</section>' : '')
     + '<div class="hs-facts">' + esc(facts) + '</div>'
-    + also
+    + (h.id === 'h-g02pdomw' && hsShared() && typeof houseFlowNavHTML === 'function' ? '' : also)
     + '</div>';
 }
 

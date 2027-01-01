@@ -23,7 +23,19 @@ function houseFlowNavHTML(view){
     .concat(typeof renderBrew === 'function' ? [['brew', 'Coffee and tea']] : [])
     .concat(typeof renderBackbar === 'function' ? [['backbar', 'The liquor shelf']] : []);
   if(group === 'reference') secondary = [['reference', 'Overview'], ['stock', 'The stock'], ['add', 'Add drinks']];
-  return '<div class="house-flow-nav"><nav class="house-sections" aria-label="House learning sections">' + buttons(primary, group) + '</nav>'
+  let switcher = '';
+  const h = typeof hsCurrent === 'function' && hsCurrent();
+  if(h && h.id === 'h-g02pdomw' && typeof hsShared === 'function' && hsShared()){
+    function other(room,label,title){
+      hsAskInstalled(room);
+      return '<a data-room="'+room+'" data-label="'+label+'" data-destination="'+hsRoomListHref(room)+'" title="'+title+'">'+label+'</a>';
+    }
+    switcher = '<nav class="house-switch" aria-label="Brennan’s menus">'
+      + other('table','Food',(h.dishes || []).length+' dishes in the World Table')
+      + '<span aria-current="true">Drinks</span>'
+      + other('codex','Wine',(h.wines || []).length+' wines in the Codex') + '</nav>';
+  }
+  return '<div class="house-flow-nav">' + switcher + '<nav class="house-sections" aria-label="House learning sections">' + buttons(primary, group) + '</nav>'
     + (secondary.length > 1 ? '<nav class="house-subsections" aria-label="' + esc(primary.find(function(item){ return item[0] === group; })[1]) + ' pages">' + buttons(secondary, view) + '</nav>' : '') + '</div>';
 }
 function houseFlowHeader(title, line){
@@ -71,6 +83,7 @@ function houseFlowKeepHTML(view, h, body){
 }
 function houseFlowAfterRender(){
   if(typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  refreshMenuLinks();
   const root = document.querySelector('.house-flow[data-house-flow]');
   if(!root || root.__houseFlow) return;
   root.__houseFlow = true;
@@ -169,4 +182,26 @@ function houseFlowHTML(view){
   if(view === 'rehearsal') body = houseFlowRehearsalHTML(h);
   if(view === 'reference') body = houseFlowReferenceHTML(h);
   return body ? '<div class="house-flow hs col-sm" data-house-flow="' + esc(view) + '">' + houseFlowKeepHTML(view, h, body) + '</div>' : '';
+}
+
+function refreshMenuLinks(){
+  if(typeof document === 'undefined' || !document.querySelector) return;
+  const menu = document.querySelector('.house-switch');
+  if(!menu || !menu.querySelectorAll) return;
+  menu.querySelectorAll('[data-room]').forEach(function(link){
+    const room = link.dataset.room;
+    const enabled = hsOnline() || HS_INSTALLED[room] === true;
+    if(enabled) {
+      link.setAttribute('href',link.dataset.destination);
+      link.removeAttribute('aria-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled','true');
+    }
+    link.textContent = link.dataset.label + (enabled ? '' : ' · offline');
+  });
+}
+if(typeof window !== 'undefined' && window.addEventListener){
+  window.addEventListener('online',refreshMenuLinks);
+  window.addEventListener('offline',refreshMenuLinks);
 }
