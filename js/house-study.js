@@ -60,7 +60,7 @@ var HS_WORDS = {
   clear: 'Clear the search',
   read: 'Menus read {date}',
   progress: '{studied} of {total} studied · {got} got it last time · {again} again',
-  progressNone: 'Start with a drink, then try Service rehearsal.',
+  progressNone: 'Choose a drink and describe it aloud before Service rehearsal.',
   cards: 'Flash cards',
   weak: 'My weak ones ({n})',
   weakNone: 'My weak ones: none yet',
@@ -822,7 +822,6 @@ function hsHeaderHTML(h, rows){
   return '<section class="panel hs-head" aria-labelledby="hs-house">'
     + '<div class="hs-head-top"><h2 class="hs-house" id="hs-house">' + esc(h.name) + '</h2>'
     + '<button class="hs-quiet" data-act="menu-view" data-v="rehearsal">Practise the menu</button></div>'
-    + '<p class="hs-soft">Choose a section, read a drink, then practise describing it to a guest.</p>'
     + '<div class="hs-progress">' + esc(progressLine) + '</div>'
     + mealChips
     + '</section>';

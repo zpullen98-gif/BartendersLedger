@@ -11,3 +11,42 @@
 .cask-sources a{display:inline-flex;align-items:center;min-height:44px;padding:5px 0}
 nav#tabs .clusters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}nav#tabs .cl-btn{white-space:normal}
 @media(max-width:640px){.cask-grid,.cask-compare-grid,.cask-filter{grid-template-columns:1fr}.cask-section,.cask-tile,.cask-comparison,.cask-answer,.cask-door{padding:18px}.cask-cover{padding:28px 16px}.cask-actions{flex-direction:column}.cask-atlas .btn{width:100%}.cask-atlas{font-size:18px}nav#tabs .clusters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav#tabs .cl-btn{font-size:13px;min-height:52px;padding:8px 4px;letter-spacing:0}.cask-atlas blockquote{padding:12px}.cask-process{padding:18px}}
+
+/* The same rooms as the kitchen and cellar. Keep reading surfaces solid. */
+@media screen {
+  html body header.masthead[data-scene] {
+    min-height:clamp(118px,16vw,184px);
+    padding:calc(32px + env(safe-area-inset-top)) 8px 18px;
+  }
+  html body header.masthead[data-scene]::before {
+    background:radial-gradient(ellipse at 50% 55%,#041610d9,transparent 68%),linear-gradient(#03120d55,transparent 60%,#04160f8c);
+  }
+  header.masthead[data-scene] .mast-orn,header.masthead[data-scene] .rules { display:none }
+  header.masthead[data-scene] h1 { color:#fff3ce;text-shadow:0 2px 5px #030b06,0 0 18px #030b06 }
+  body[data-ledger-page="home"] header.masthead { height:clamp(235px,64vw,500px) }
+  #tabs .cl-btn { min-height:44px }
+  @media(max-width:640px) {
+    body[data-ledger-page="home"] header.masthead h1 { font-size:clamp(1.37rem,6.6vw,1.8rem) }
+    body[data-ledger-page="home"] .mast-orn { margin-top:8px }
+    [data-scene="study"] .house-art img,[data-scene="casks"] .house-art img,[data-scene="observatory"] .house-art img { object-position:14% center }
+    [data-scene="courtyard"] .house-art img { object-position:36% center }
+  }
+  .reading-group { border-block-end:1px solid var(--brass); padding:2px 0 }
+  .reading-group>summary { cursor:pointer; min-height:46px; padding:12px 6px; font:500 1.12rem/1.35 var(--house-display) }
+  .reading-group>summary::marker { color:var(--brass) }
+  .reading-group[open] { padding-bottom:10px }
+  .reading-group .reading-label,.fc-pick .reading-label { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .deck-find { display:grid; gap:.4rem }
+  .fc-pick [hidden] { display:none!important }
+  .fc-pick,.fc-pick>section.col-sm:not(.panel) { gap:6px }
+  .fc-pick>section.panel { padding:14px 16px }
+  .fc-pick .reading-group nav { margin:0 }
+  .cask-atlas .cask-heading.cask-cover { min-height:0; padding:8px; margin:0; background:none }
+  .cask-atlas .cask-cover h2 { font-size:clamp(1.65rem,4vw,2.2rem); margin:0 }
+  .cask-atlas .cask-cover p { margin:4px 0 }
+  .cask-atlas:has(.cask-cover)>.cask-section { margin:8px 0; padding:12px }
+  .cask-atlas:has(.cask-cover)>.cask-section p { margin:4px 0 8px }
+  #cask-results .cask-tile { padding:12px;gap:5px }
+  #cask-results .cask-tile p { margin:0 }
+  #cask-results .cask-tile .btn { text-transform:none; font-size:1rem; letter-spacing:.02em }
+}

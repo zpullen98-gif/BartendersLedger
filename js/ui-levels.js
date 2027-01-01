@@ -350,7 +350,7 @@ function clusterChromeHTML(){
     const lv = Number(state.lib.level) || 0;
     const root = state.tab === 'library' && !state.lib.print && typeof scopeChipHTML === 'function'
       ? '<h2 class="lv-title" tabindex="-1">Library</h2>' + scopeChipHTML('library')
-        + '<p class="door-line lib-line">'+(lv ? 'Reading for '+esc(levelInfo(lv).name)+'. Nothing here is graded.' : 'Reading for every level. Nothing here is graded.')+'</p>'
+        + '<p class="door-line lib-line">'+(lv ? 'Reading for '+esc(levelInfo(lv).name)+'. Use Practise for cards and quizzes.' : 'Reading for every level. Use Practise for cards and quizzes.')+'</p>'
       : '';
     return back + root + '<nav class="shelf" aria-label="The Library">' + LIBRARY_SHELF.map(function(t){
       const on = state.tab === t[0];

@@ -151,7 +151,7 @@ function caskStyleHomeHTML(){
       + ' <span class="caskstyle-soft">\u00b7 ' + rows.length + (rows.length === 1 ? ' style' : ' styles') + '</span></h4><div class="caskstyle-rows">' + rows.map(caskStyleRowHTML).join('') + '</div></section>' : '';
   }).join('');
   return '<section class="cask-section caskstyle-home" id="caskstyle-home" aria-labelledby="caskstyle-home-h"><h3 id="caskstyle-home-h">At the table: every style</h3>'
-    + '<p>Each whisky style as you would present it to a guest: the forty-five second presentation and the sale, how we pour it, what guests ask, the law that makes it, how it is made and tastes, and the style beside it.</p>'
+    + '<p>Give a 45-second introduction, explain the pour and compare a neighbouring style.</p>'
     + '<p class="cask-muted">' + all.length + (all.length === 1 ? ' style' : ' styles') + ' \u00b7 ' + caskStyleCards().length + ' recall cards \u00b7 ' + qs + ' quiz questions</p>'
     + '<div class="caskstyle-practice"><button class="btn btn-brass" data-act="caskstyle-practise" data-deck="caskstyles">Practise the cards</button>'
     + '<button class="btn btn-ghost" data-act="quiz-go" data-m="caskstyles">Take the quiz</button>'

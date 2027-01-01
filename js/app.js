@@ -1,3 +1,94 @@
+/* Keep these preferences in the current visit, separate from the study record. */
+const readingFolds = new Set();
+let deckQuery = '';
+function ledgerScene(){
+  const mast = document.querySelector('header.masthead');
+  if(!mast || !mast.querySelector) return;
+  const scene = ({brennans:'courtyard', casks:'casks', practise:'study', library:'library', more:'observatory'})[clusterOf(state.tab)] || '';
+  if((mast.dataset.scene || '') === scene) return;
+  const file = 'img/scene-'+scene+'-v1.webp';
+  const img = mast.querySelector('img'), small = mast.querySelector('source');
+  if(!img || !small) return;
+  if(scene) mast.dataset.scene = scene;
+  else delete mast.dataset.scene;
+  small.srcset = scene ? file : 'img/explorers-library-768-v1.webp';
+  img.src = scene ? file : 'img/explorers-library.webp';
+}
+function readingGroup(node, label, key){
+  const fold = document.createElement('details'), title = document.createElement('summary');
+  fold.className = 'reading-group';
+  title.textContent = label;
+  title.id = 'read-' + key;
+  fold.open = readingFolds.has(key);
+  fold.addEventListener('toggle', () => {
+    if(fold.isConnected && !fold.dataset.filtered){
+      if(fold.open) readingFolds.add(key);
+      else readingFolds.delete(key);
+    }
+  });
+  node.before(fold);
+  fold.append(title,node);
+  return fold;
+}
+function organiseReading(view){
+  if(!view.querySelectorAll || !view.ownerDocument) return;
+  if(state.tab === 'casks'){
+    for(const node of view.querySelectorAll('.caskstyle-home,.caskhouse-home')){
+      const id = node.id, h = node.querySelector('h3');
+      readingGroup(node,h.textContent,id);
+      h.classList.add('reading-label');
+      for(const section of node.querySelectorAll('.caskstyle-family')){
+        const family = section.querySelector('h4');
+        readingGroup(section,family.textContent,family.id);
+        family.classList.add('reading-label');
+      }
+    }
+    return;
+  }
+  if(state.tab !== 'flashcards') return;
+  const pick = view.querySelector('.fc-pick'), first = pick && pick.querySelector('[aria-labelledby="fc-house-h"]');
+  if(!first) return;
+  const find = document.createElement('div');
+  find.className = 'deck-find';
+  find.innerHTML = '<label for="deck-query">Find a deck or round</label><input id="deck-query" class="input" type="search" placeholder="Try Cognac, coffee or service"><span role="status"></span>';
+  first.before(find);
+  const input = find.querySelector('input'), status = find.querySelector('span');
+  const groups = [];
+  const keyOf = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  first.querySelector('h3').classList.add('reading-label');
+  for(const [i,node] of Array.from(pick.querySelectorAll('nav.quiet.rows, .cask-door')).entries()){
+    const parent = node.parentElement, h = parent.querySelector('h3');
+    const label = node.getAttribute('aria-label') || node.querySelector('h3').textContent;
+    const rows = node.matches('nav') ? Array.from(node.children) : [node];
+    const key = parent.getAttribute('aria-labelledby')+'-'+i;
+    const wrap = parent === first ? node : parent;
+    const fold = readingGroup(wrap,label,key);
+    if(wrap === parent && h) h.classList.add('reading-label');
+    groups.push({fold,key,rows:rows.map(row => [row,keyOf(label+' '+row.textContent)])});
+  }
+  function filter(){
+    deckQuery = input.value;
+    const q = keyOf(deckQuery);
+    let total = 0;
+    for(const {fold,key,rows} of groups){
+      let count = 0;
+      for(const [row,text] of rows){
+        row.hidden = !!q && !text.includes(q);
+        if(!row.hidden) count++;
+      }
+      total += count;
+      fold.hidden = !count;
+      if(q) fold.dataset.filtered = 'true';
+      else delete fold.dataset.filtered;
+      fold.open = q ? !!count : readingFolds.has(key);
+    }
+    status.textContent = q ? (total ? total + (total === 1 ? ' match' : ' matches') : 'No matches. Try a shorter word or change the level.') : '';
+  }
+  input.value = deckQuery;
+  input.addEventListener('input',filter);
+  filter();
+}
+
 /* ---------------- RENDER & EVENTS ---------------- */
 const prTicks = {};  /* one stopwatch interval per drill id */
 const TABS = [['home','Home'],['level','Levels'],['mine','More'],['record','Record and progress'],['videos','Videos'],['menu','Menu'],['casks','Whisky & Brandy'],['families','Families'],['library','Library'],['shots','Shots'],['na','Zero Proof'],['service','Behind the Stick'],['ontap','On Tap'],['coffee','Coffee & Tea'],['prep','Prep'],['producers','Producers'],['notes','Notes'],['flashcards','Flashcards'],['quiz','Quiz'],['practice','Practice'],['riffs','Riffs'],['tools','Tools']];
@@ -52,9 +143,11 @@ function render(kind){
      Presentation only: routing and stored study records stay untouched. */
   document.body.dataset.ledgerPage = state.tab;
   view.dataset.tab = state.tab;
+  if(document.querySelector) ledgerScene();
   /* the one Back on every screen but Home, then the Library's shelf on its
      tabs (js/ui-levels.js clusterChromeHTML) */
   view.innerHTML = clusterChromeHTML() + views[state.tab]();
+  organiseReading(view);
   /* a new screen lands at its top; a pop's scroll is put back by the router */
   if(typeof NAV !== 'undefined' && NAV.kind === 'push'){ try{ window.scrollTo(0, 0); }catch(e){} }
   /* a new screen: focus its heading, or the view, without scrolling it
@@ -73,7 +166,12 @@ function render(kind){
        repeated act — answering a question disables the tapped option, the
        signature still matches it, and a Tab user restarted from the masthead
        after EVERY answer. A disabled match is a gone control. */
-    if(back && back.focus && !back.disabled) back.focus();
+    if(back && back.focus && !back.disabled){
+      for(let group=back.parentElement; group && group!==view; group=group.parentElement){
+        if(group.matches && group.matches('details.reading-group')) group.open=true;
+      }
+      back.focus();
+    }
     else { try{ view.focus({ preventScroll:true }); }catch(e){ view.focus(); } }   /* the control is gone: land in the view, not at the top */
   }
   /* bring whatever the user just opened into sight */

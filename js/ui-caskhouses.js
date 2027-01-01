@@ -190,7 +190,7 @@ function caskHouseHomeHTML(){
   const groups = caskHouseGroups();
   if(!groups.length) return '';
   return '<section class="cask-section caskhouse-home" id="caskhouse-home" aria-labelledby="caskhouse-home-h"><h3 id="caskhouse-home-h">Producers and flagships</h3>'
-    + '<p>Five houses for each style, each with the one bottling a guest means when they ask for it: the label, the flagship in depth, its story and the traps.</p>'
+    + '<p>Compare five producers per style. Learn each flagship label and the distinctions guests ask about.</p>'
     + '<p class="cask-muted">' + esc(caskHouseCountsLine()) + '</p>'
     + '<div class="caskhouse-links"><a class="btn btn-brass caskhouse-root-door" id="caskhouse-root-door" href="' + esc(caskHouseHref()) + '">Every producer and flagship</a></div>'
     + '<div class="caskhouse-links">' + groups.map(function(g){ return '<a class="btn btn-ghost caskhouse-home-door" id="caskhouse-hd-' + esc(g.key) + '" href="' + esc(caskHouseHref(g.key)) + '">' + esc(g.title) + '</a>'; }).join('') + '</div></section>';
