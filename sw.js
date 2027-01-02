@@ -1,6 +1,6 @@
 /* The Bartender's Ledger — service worker.
    Bump CACHE on every deploy; that string is the whole update mechanism. */
-const CACHE = 'ledger-v118';
+const CACHE = 'ledger-v119';
 /* Optional pictures have their own exact inventory and bounded cache. */
 importScripts('./js/data-teaching-images.js', './js/data-fall-menu-art.js', './js/teaching-images.js');
 
@@ -89,6 +89,7 @@ const ASSETS = [
   './js/ui-levels.js',
   './js/house-bar.js',
   './js/house-study.js',
+  './js/oot-shift.js',
   './js/house-flow.js',
   './js/ui-nav.js',
   './js/app.js',

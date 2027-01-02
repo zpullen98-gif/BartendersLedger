@@ -248,7 +248,7 @@ function cardTicket(d, hideName){
 }
 function groupsFor(src){
   if(src==='Cocktails') return Object.keys(FAMILIES);
-  if(src==='My Bar') return [...new Set((progress.bar||[]).map(b => b.family).filter(Boolean))];
+  if(src==='My Bar') return [...new Set((progress.bar||[]).filter(onBarMenu).map(b => b.family).filter(Boolean))];
   if(src==='Shots') return SHOT_CATS;
   if(src==='Zero Proof') return NA_CATS;
   if(src==='On Tap') return typeof ONTAP_REF === 'undefined' ? [] : [...new Set(ONTAP_REF.map(x => x.cat))];
@@ -336,7 +336,7 @@ function fcPool(){
    neighbours a learner actually confuses (Manhattan / Rob Roy / Boulevardier). */
 function decoyLines(c, n){
   const out = [];
-  const all = allDrinks();
+  const all = allDrinks().filter(x => x.src !== 'My Bar' || onBarMenu(x));
   const same = all.filter(x => x.src === c.src);
   /* donors must HAVE a spec: a fact-only source contributes nothing and an
      empty donor silently shrinks the decoy count. */
@@ -381,7 +381,7 @@ function prepCard(){
   }
   if(fc.mode==='service'){
     /* a draft has no glass, garnish or method to offer as an option */
-    const pool = allDrinks().filter(function(d){ return !d.draft; });
+    const pool = allDrinks().filter(function(d){ return !d.draft && (d.src !== 'My Bar' || onBarMenu(d)); });
     /* Grade the CATEGORY, not the prose. There are ~100 distinct glass strings
        and ~260 method strings across the deck, so sampling raw text offered
        "Coupe" against a correct answer of "Coupe or Nick & Nora" and scored it
@@ -498,7 +498,7 @@ function renderFlashcards(){
     const bookSel = books ? '<select class="input" id="fc-book" aria-label="Filter by book" style="max-width:380px">'+bookOptions(fc.tier, fc.level)+'</select>' : '';
     /* the menu's sections, when the deck is the menu and a house names them */
     const menuSecs = fc.src==='My Bar' && !fc.only && typeof houseStudySectionOf === 'function'
-      ? [...new Set((progress.bar||[]).map(function(b){ return houseStudySectionOf(b.id); }).filter(Boolean))] : [];
+      ? [...new Set((progress.bar||[]).filter(onBarMenu).map(function(b){ return houseStudySectionOf(b.id); }).filter(Boolean))] : [];
     if(menuSecs.indexOf(fc.section) < 0) fc.section = 'All';
     const secSel = menuSecs.length > 1 ? '<select class="input" id="fc-section" aria-label="Filter by section of the menu" style="max-width:380px">'
       + ['All'].concat(menuSecs).map(function(sec){ return '<option value="'+esc(sec)+'"'+(fc.section===sec?' selected':'')+'>'+(sec==='All'?'Every section':esc(sec))+'</option>'; }).join('')
@@ -1059,7 +1059,7 @@ function buildRound(mode, pool){
   /* one question from the venue’s own list rides every mixed round — and so
      rides Tonight’s Session, whose quiz step deals a mixed round over the
      deck it just drilled */
-  const bar = (pool || allDrinks()).filter(d => d.src === 'My Bar' && !d.draft);
+  const bar = (pool || allDrinks()).filter(d => d.src === 'My Bar' && !d.draft && onBarMenu(d));
   if(bar.length) qs.push(qMyBarTicket(sample(bar,1)[0].ref));
   spreadKnowledge(10 - qs.length).forEach(q => qs.push(q));
   return shuffle(qs).slice(0,10);

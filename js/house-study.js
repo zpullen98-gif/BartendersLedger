@@ -1520,13 +1520,13 @@ function houseProducerQuestions(want){
   if(rows.length < 2) return [];
   const view = hsDrinkProducerHouse(h);
   const sec = typeof state !== 'undefined' && state && state.quiz ? state.quiz.section : null;
-  const inSec = function(id){ return !sec || houseStudySectionOf(id) === sec; };
+  const inSec = function(id){ return onBarMenu({id:id}) && (!sec || houseStudySectionOf(id) === sec); };
   const out = [], seen = {};
   for(let i = 0; i < 40 && out.length < (want || 3); i++){
     const kind = HS_PRODUCER_KINDS[i % HS_PRODUCER_KINDS.length];
     const q = hsDealProducer(view, kind, Math.random);
     if(!q) continue;
-    if(sec){
+    {
       const ok = kind === 'producerOf' ? inSec(q.itemId) : rows.some(function(r){ return r.id === q.itemId && r.drinks.some(function(d){ return inSec(d.id); }); });
       if(!ok) continue;
     }
@@ -1721,14 +1721,14 @@ function hsCardHTML(h, id){
     const sayable = typeof houseSayItems === 'function' && houseSayItems().some(function(i){ return i.id === id; });
     const secRows = hsRows(h, '', past).filter(function(r){ return !r.own && r.section === here.section; });
     const drillable = secRows.filter(function(r){ const b = hsBarRow(r.id); return b && typeof isHouseCard === 'function' && isHouseCard(b); }).length;
-    const small = drillable < 4;
+    const small = past || drillable < 4;
     out += '<div class="hs-btns">'
       + (hsItemCards(h, { itemIds: [id] }).length ? '<button class="btn btn-brass" data-act="hs-cards" data-id="' + esc(id) + '">' + esc(hsSay('cardsThis')) + '</button>' : '')
       + (sayable ? '<button class="btn btn-ghost" data-act="hs-say" data-id="' + esc(id) + '">' + esc(hsSay('sayBack')) + '</button>' : '')
       + (small ? '<button class="btn btn-ghost" data-act="hs-drill">' + esc(hsSay('drillWhole')) + '</button>'
                : '<button class="btn btn-ghost" data-act="hs-drill" data-s="' + esc(here.section) + '">' + esc(hsSay('drillSection')) + '</button>')
       + '</div>'
-      + (small ? '<div class="hs-soft">' + esc(hsSay('tooSmall', { section: here.section })) + '</div>' : '');
+      + (small && !past ? '<div class="hs-soft">' + esc(hsSay('tooSmall', { section: here.section })) + '</div>' : '');
     /* 14. her unkept lines, said in one line */
     if(hsAnyMark(item, 'maitre')) out += '<div class="hs-soft">' + esc(hsSay('hers')) + '</div>';
   }

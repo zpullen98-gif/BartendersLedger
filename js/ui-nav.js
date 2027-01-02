@@ -166,6 +166,7 @@ function houseSectionList(){
   if(typeof houseHere !== 'function' || !houseHere() || typeof houseStudySectionOf !== 'function') return [];
   const order = [], count = {};
   (progress.bar || []).forEach(function(b){
+    if(!onBarMenu(b)) return;
     const s = houseStudySectionOf(b.id);
     if(!s) return;
     if(!(s in count)){ count[s] = 0; order.push(s); }

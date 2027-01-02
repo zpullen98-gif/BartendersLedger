@@ -4342,7 +4342,11 @@ houseDescribe('the House behind the menu', () => {
 			await withStudy(async () => {
 				await withFetch(PACK_TEXT, async () => { await W.houseAutoLoad(); });
 				const cur = OOT.house.current();
-				let guests = 0, offers = 0;
+				const active = cur.cocktails.filter(c => !/^Past /.test(c.section)).map(c=>c.id).sort();
+                expect(W.menuCardCount()).toBe(active.length);
+                expect(W.sessionCardPool().filter(d=>d.src==='My Bar').map(d=>d.ref.id).sort()).toEqual(active);
+                expect(W.progress.bar).toHaveLength(cur.cocktails.length);
+                let guests = 0, offers = 0;
 				for (const c of cur.cocktails) {
 					W.houseStudyAct('hs-open', { id: c.id });
 					const card = W.renderMenu();

@@ -124,7 +124,15 @@ function hasKeptLines(d){
    its parts or its offers: a draft with no spec is dealt by the modes that
    fit what was kept and by nothing that needs a ticket, each mode's own fit
    holding the rest back. hasSpec is ui-study.js's own rule. */
+// Archive by stable id. Personal additions and a card opened explicitly from
+// Past cocktails keep their records. Current drills never deal retired drinks.
+function onBarMenu(d){
+  const b = d && d.ref || d;
+  const item = b && b.id && houseItemFor(b.id);
+  return !item || !(typeof hsIsPast === 'function' ? hsIsPast(item) : /^Past /.test(item.section || ''));
+}
 function isHouseCard(d){
+  if(!onBarMenu(d)) return false;
   return !!(hasSpec(d) || hasKeptLines(d) || hasKeptParts(d) || hasKeptUpsells(d));
 }
 
@@ -235,7 +243,7 @@ function houseCardBackHTML(mode, c){
 var HOUSE_UPSELL_FLOOR = 4;
 function houseUpsellWhy(){
   if(!houseHere()) return '';
-  const n = houseDistinct(houseCocktailsNow().map(function(c){ return c.name; })).length;
+  const n = houseDistinct(houseCocktailsNow().filter(onBarMenu).map(function(c){ return c.name; })).length;
   if(n < HOUSE_UPSELL_FLOOR) return 'The offer next question opens at four cocktails on the house: ' + n + ' here.';
   const short = (progress.bar || []).filter(function(b){
     return keptUpsellsOf(b) && houseUpsellOthers(b).length < 3;
@@ -247,17 +255,18 @@ function houseUpsellWhy(){
    house's cocktails, this one among them, less every kept upsell */
 function houseUpsellOthers(b){
   const kept = (keptUpsellsOf(b) || []).map(houseFold);
-  return houseDistinct(houseCocktailsNow().map(function(c){ return c.name; })).filter(function(n){ return kept.indexOf(houseFold(n)) < 0; });
+  return houseDistinct(houseCocktailsNow().filter(onBarMenu).map(function(c){ return c.name; })).filter(function(n){ return kept.indexOf(houseFold(n)) < 0; });
 }
 /* A quiz question off the kept upsells: after this drink, which drink on
    the house do you offer? Every option is a house cocktail; the wrong ones
    are the house's other drinks, this one among them, and never another
    kept upsell, which would be a second right answer. */
 function qMyBarUpsell(b){
-  const names = keptUpsellsOf(b);
+  let names = keptUpsellsOf(b);
   if(!names) return null;
-  const all = houseDistinct(houseCocktailsNow().map(function(c){ return c.name; }));
+  const all = houseDistinct(houseCocktailsNow().filter(onBarMenu).map(function(c){ return c.name; }));
   if(all.length < HOUSE_UPSELL_FLOOR) return null;
+  names = names.filter(function(name){ return all.includes(name); });
   const stem = 'A guest has finished the ' + b.name + '. Which drink on your menu do you offer next?';
   const fit = names.filter(function(n){ return houseFold(stem).indexOf(houseFold(n)) < 0; });
   if(!fit.length) return null;
@@ -276,7 +285,7 @@ function qMyBarParts(b){
   const ans = parts.sauce;
   const stem = 'Which are the ' + housePartLabels().sauce + ' of your ' + b.name + '?';
   if(houseFold(stem).indexOf(houseFold(ans)) >= 0) return null;
-  const field = houseDistinct((progress.bar || []).map(function(x){
+  const field = houseDistinct((progress.bar || []).filter(onBarMenu).map(function(x){
     const p = x.id === b.id ? null : keptPartsOf(x);
     return p ? p.sauce : '';
   }).filter(function(t){ return t && houseFold(t) !== houseFold(ans); }));
@@ -404,7 +413,7 @@ function houseLineDecoys(b, ans){
   const seen = {}; seen[houseFold(ans)] = true;
   const pool = [];
   (progress.bar || []).forEach(function(x){
-    if(x.id === b.id) return;
+    if(x.id === b.id || !onBarMenu(x)) return;
     const l = keptLinesOf(x);
     if(l) ['s10','s20','s45'].forEach(function(k){
       const t = typeof l[k] === 'string' ? l[k].trim() : '';

@@ -191,7 +191,7 @@ function railDeal(){
      No method requirement: railStage’s default rank places a method-less
      drink mid-rail, the honest answer for a spec-only entry — requiring it
      silently broke the tab’s "one of yours on the rail" promise. */
-  const bar = (progress.bar||[]).filter(b => (b.spec||[]).length);
+  const bar = (progress.bar||[]).filter(b => (b.spec||[]).length && onBarMenu(b));
   if(bar.length && deck.length){
     const b = sample(bar, 1)[0];
     deck[Math.floor(Math.random()*deck.length)] = { src:'My Bar', name:b.name };
@@ -223,7 +223,7 @@ function holdDeal(band){
     const c = railResolve(e);
     if(!c) return;
     const donors = e.src === 'My Bar'
-      ? (progress.bar||[]).filter(b => !dealt.has(b.name))
+      ? (progress.bar||[]).filter(b => !dealt.has(b.name) && onBarMenu(b))
       : COCKTAILS.filter(x => x.family === c.family && !dealt.has(x.name));
     sample(donors, 2).forEach(d => { if(!decoys.some(x => x === d.name)) decoys.push(d.name); });
   });

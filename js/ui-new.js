@@ -592,7 +592,7 @@ function tonightDrill(){
    seam for the deck, the empty-deck fallback and the dashboard's count, so
    the number promised and the card dealt cannot disagree. */
 function sessionCardPool(){
-  return allDrinks().filter(d => !d.draft);
+  return allDrinks().filter(d => !d.draft && (d.src !== 'My Bar' || onBarMenu(d)));
 }
 
 function sessionDeckParts(){

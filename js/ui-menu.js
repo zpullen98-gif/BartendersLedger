@@ -238,7 +238,7 @@ function removeBarRecord(id, opts){
    under 'Other' would throw it. Name decoys come from the rest of the list
    first, the drinks a colleague actually confuses, topped up from canon. */
 function myBarNameDecoys(b, n){
-  const own = (progress.bar||[]).filter(x => x.id !== b.id).map(x => x.name);
+  const own = (progress.bar||[]).filter(x => x.id !== b.id && onBarMenu(x)).map(x => x.name);
   const canon = COCKTAILS.map(c => c.name).filter(nm => nm !== b.name && own.indexOf(nm) < 0);
   return sample(own, n).concat(sample(canon, n)).slice(0, n);
 }

@@ -89,6 +89,9 @@ function houseFlowAfterRender(){
   root.__houseFlow = true;
   const view = root.getAttribute('data-house-flow');
   const h = typeof hsCurrent === 'function' ? hsCurrent() : null;
+  if(view === 'rehearsal' && typeof window !== 'undefined' && window.OOTShift && root.querySelector){
+    window.OOTShift.mount(root.querySelector('[data-service-round]'),h);
+  }
   const kept = houseFlowKept(view, h);
   root.addEventListener('toggle', function(e){
     const detail = e.target;
@@ -147,12 +150,13 @@ function houseFlowRehearsalHTML(h){
   const fall = typeof fallDeckDef === 'function' ? rowsNav('Fall menu practice', [deckRow('fall:cocktail'), deckRow('fall:food'), deckRow('fall:tableside'), deckRow('fall:again')]) : '';
   const brew = typeof brewDeckDef === 'function' ? rowsNav('Coffee and tea practice', [deckRow('brew'), deckRow('brew:coffee'), deckRow('brew:tea'), deckRow('brew:again'), quizRow('brew', 'The coffee and tea quiz', typeof brewQuizLine === 'function' ? brewQuizLine() : '')]) : '';
   const hands = rowsNav('Working the bar', [menuCount || h ? rowDoor('data-act="pr-go" data-v="rail"', 'The Ticket Rail', 'Arrange the menu\u2019s tickets in the order you would make them.') : '', rowDoor('data-act="pr-go" data-v="hold"', 'Hold the Round', 'Hold a round of tickets in memory and call it back.'), rowDoor('data-act="pr-go" data-v="drills"', 'The practical drills', 'Practise with a bottle, a tin and a jigger.')]);
-  return houseFlowHeader('Service rehearsal', 'Work through one small round: remember the drink, describe it clearly, then respond to the guest.')
+  return houseFlowHeader('Service rehearsal', 'Taste in words. Name the base, describe the finish and offer a drink that fits the guest.')
+    + '<div data-service-round></div>'
     + '<section class="house-flow-today" aria-labelledby="house-today-h"><h3 id="house-today-h">Today\u2019s study</h3>' + daily + '</section>'
     + '<div class="house-flow-steps">'
-    + houseFlowStep(1, 'Recall the ingredients', 'Name the ingredients before you reveal the answer.', recall)
-    + houseFlowStep(2, 'Describe the drink', 'Turn the ingredients into a short, welcoming description.', describe || '<p class="house-flow-caption">Kept house descriptions are needed for this rehearsal.</p>')
-    + houseFlowStep(3, 'Guide the guest', 'Use what the guest tells you to explain a choice or a pairing.', guest || '<p class="house-flow-caption">Kept house scenarios and pairings appear here when available.</p>')
+    + houseFlowStep(1, 'Build from memory', 'Give the spec first. Check the method, glass and garnish against the bar ticket.', recall)
+    + houseFlowStep(2, 'Describe the drink', 'Lead with flavour. Compare your version with the house line.', describe || '<p class="house-flow-caption">Kept house descriptions are needed for this rehearsal.</p>')
+    + houseFlowStep(3, 'Guide the guest', 'Ask about sweetness and strength before naming an alternative.', guest || '<p class="house-flow-caption">Kept house scenarios and pairings appear here when available.</p>')
     + '</div>'
     + houseFlowDisclosure('menu-rounds', 'Focus on part of the menu', 'Sections, missed cards, descriptions, ingredients and producers.', menuDecks)
     + houseFlowDisclosure('compass-rounds', 'The Bar Compass rounds', 'Drink families, comparisons and recommendations.', compass)
